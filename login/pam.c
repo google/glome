@@ -34,16 +34,16 @@
 #define MODULE_NAME "pam_glome"
 
 #ifndef HAVE_PAM_EXT
-void pam_syslog(void *pamh, ...) { (void)(pamh); }
-void pam_vsyslog(void *pamh, ...) { (void)(pamh); }
+void pam_syslog(void* pamh, ...) { (void)(pamh); }
+void pam_vsyslog(void* pamh, ...) { (void)(pamh); }
 #endif
 
 #define MAX_ERROR_MESSAGE_SIZE 4095
 
 #define UNUSED(var) (void)(var)
 
-static const char *arg_value(const char *arg, const char *key,
-                             const char *default_value) {
+static const char* arg_value(const char* arg, const char* key,
+                             const char* default_value) {
   int i, key_len = strlen(key);
   for (i = 0; i < key_len; i++) {
     // Compare key with arg char by char while also allowing _ in place of -
@@ -60,11 +60,11 @@ static const char *arg_value(const char *arg, const char *key,
   return NULL;
 }
 
-static int parse_pam_args(pam_handle_t *pamh, int argc, const char **argv,
-                          glome_login_config_t *config) {
+static int parse_pam_args(pam_handle_t* pamh, int argc, const char** argv,
+                          glome_login_config_t* config) {
   int errors = 0;
   status_t status;
-  const char *val;
+  const char* val;
 
   for (int i = 0; i < argc; ++i) {
     if ((val = arg_value(argv[i], "config-path", NULL))) {
@@ -113,9 +113,9 @@ static int parse_pam_args(pam_handle_t *pamh, int argc, const char **argv,
   return errors > 0 ? -1 : 0;
 }
 
-static int get_username(pam_handle_t *pamh, glome_login_config_t *config,
-                        const char **error_tag) {
-  const char *username;
+static int get_username(pam_handle_t* pamh, glome_login_config_t* config,
+                        const char** error_tag) {
+  const char* username;
   if (pam_get_user(pamh, &username, NULL) != PAM_SUCCESS || !username ||
       !*username) {
     return failure(EXITCODE_PANIC, error_tag, "get-username");
@@ -124,8 +124,8 @@ static int get_username(pam_handle_t *pamh, glome_login_config_t *config,
   return 0;
 }
 
-void login_error(glome_login_config_t *config, pam_handle_t *pamh,
-                 const char *format, ...) {
+void login_error(glome_login_config_t* config, pam_handle_t* pamh,
+                 const char* format, ...) {
   UNUSED(config);
 
   char message[MAX_ERROR_MESSAGE_SIZE] = {0};
@@ -138,12 +138,12 @@ void login_error(glome_login_config_t *config, pam_handle_t *pamh,
   }
 
   struct pam_message msg[1] = {
-      {.msg = (char *)message, .msg_style = PAM_ERROR_MSG},
+      {.msg = (char*)message, .msg_style = PAM_ERROR_MSG},
   };
-  const struct pam_message *pmsg[1] = {&msg[0]};
-  struct pam_response *resp = NULL;
-  struct pam_conv *conv;
-  if (pam_get_item(pamh, PAM_CONV, (const void **)&conv) != PAM_SUCCESS) {
+  const struct pam_message* pmsg[1] = {&msg[0]};
+  struct pam_response* resp = NULL;
+  struct pam_conv* conv;
+  if (pam_get_item(pamh, PAM_CONV, (const void**)&conv) != PAM_SUCCESS) {
     return;
   }
   if (conv->conv(1, pmsg, &resp, conv->appdata_ptr) != PAM_SUCCESS) {
@@ -155,8 +155,8 @@ void login_error(glome_login_config_t *config, pam_handle_t *pamh,
   }
 }
 
-void login_syslog(glome_login_config_t *config, pam_handle_t *pamh,
-                  int priority, const char *format, ...) {
+void login_syslog(glome_login_config_t* config, pam_handle_t* pamh,
+                  int priority, const char* format, ...) {
   UNUSED(config);
   va_list argptr;
   va_start(argptr, format);
@@ -164,17 +164,17 @@ void login_syslog(glome_login_config_t *config, pam_handle_t *pamh,
   va_end(argptr);
 }
 
-int login_prompt(glome_login_config_t *config, pam_handle_t *pamh,
-                 const char **error_tag, const char *message, char *input,
+int login_prompt(glome_login_config_t* config, pam_handle_t* pamh,
+                 const char** error_tag, const char* message, char* input,
                  size_t input_size) {
   UNUSED(config);
   struct pam_message msg[1] = {
-      {.msg = (char *)message, .msg_style = PAM_TEXT_INFO},
+      {.msg = (char*)message, .msg_style = PAM_TEXT_INFO},
   };
-  const struct pam_message *pmsg[1] = {&msg[0]};
-  struct pam_response *resp = NULL;
-  struct pam_conv *conv;
-  if (pam_get_item(pamh, PAM_CONV, (const void **)&conv) != PAM_SUCCESS) {
+  const struct pam_message* pmsg[1] = {&msg[0]};
+  struct pam_response* resp = NULL;
+  struct pam_conv* conv;
+  if (pam_get_item(pamh, PAM_CONV, (const void**)&conv) != PAM_SUCCESS) {
     return failure(EXITCODE_PANIC, error_tag, "pam-get-conv");
   }
   if (conv->conv(1, pmsg, &resp, conv->appdata_ptr) != PAM_SUCCESS) {
@@ -184,7 +184,7 @@ int login_prompt(glome_login_config_t *config, pam_handle_t *pamh,
     free(resp->resp);
     free(resp);
   }
-  const char *token;
+  const char* token;
   if (pam_get_authtok(pamh, PAM_AUTHTOK, &token, NULL) != PAM_SUCCESS) {
     return failure(EXITCODE_PANIC, error_tag, "pam-get-authtok");
   }
@@ -211,11 +211,11 @@ int login_prompt(glome_login_config_t *config, pam_handle_t *pamh,
   return 0;
 }
 
-int pam_sm_authenticate(pam_handle_t *pamh, int flags, int argc,
-                        const char **argv) {
+int pam_sm_authenticate(pam_handle_t* pamh, int flags, int argc,
+                        const char** argv) {
   UNUSED(flags);
 
-  const char *error_tag = NULL;
+  const char* error_tag = NULL;
   glome_login_config_t config = {0};
   int rc = PAM_AUTH_ERR;
 
@@ -227,7 +227,7 @@ int pam_sm_authenticate(pam_handle_t *pamh, int flags, int argc,
   }
 
   // Reset config while preserving the config path.
-  const char *config_path = config.config_path;
+  const char* config_path = config.config_path;
   default_config(&config);
   config.config_path = config_path;
 
@@ -266,7 +266,7 @@ int pam_sm_authenticate(pam_handle_t *pamh, int flags, int argc,
   return rc;
 }
 
-int pam_sm_setcred(pam_handle_t *pamh, int flags, int argc, const char **argv) {
+int pam_sm_setcred(pam_handle_t* pamh, int flags, int argc, const char** argv) {
   /* This module does not generate any user credentials, so just skip. */
   UNUSED(pamh);
   UNUSED(flags);
