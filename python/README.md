@@ -9,7 +9,7 @@ files can be found in the test folder.
 
 ### Requirements
 
--   Python >= 3.6
+-   Python >= 3.13
 -   pyca/cryptography >= 2.5
 
 ### Example
