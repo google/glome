@@ -18,7 +18,7 @@
 #include <stdint.h>
 #include <stdio.h>
 
-static void decode_hex(uint8_t *dst, const char *in) {
+static void decode_hex(uint8_t* dst, const char* in) {
   size_t len = strlen(in);
   size_t i;
   for (i = 0; i < len / 2; i++) {
@@ -33,7 +33,7 @@ static void test_vector1(void) {
   uint8_t expected_tag[GLOME_MAX_TAG_LENGTH] = {0};
   uint8_t tag[GLOME_MAX_TAG_LENGTH] = {0};
   uint8_t counter = 0;
-  const char *msg = "The quick brown fox";
+  const char* msg = "The quick brown fox";
 
   decode_hex(
       ka_priv,
@@ -47,7 +47,7 @@ static void test_vector1(void) {
 
   g_assert_true(glome_derive_key(ka_priv, ka_pub) == 0);
   g_assert_true(glome_tag(/* verify */ false, counter, ka_priv, kb_pub,
-                          (const uint8_t *)msg, strlen(msg), tag) == 0);
+                          (const uint8_t*)msg, strlen(msg), tag) == 0);
 
   g_assert_cmpmem(tag, sizeof tag, expected_tag, sizeof expected_tag);
 }
@@ -59,7 +59,7 @@ static void test_vector2(void) {
   uint8_t expected_tag[GLOME_MAX_TAG_LENGTH] = {0};
   uint8_t tag[GLOME_MAX_TAG_LENGTH] = {0};
   uint8_t counter = 100;
-  const char *msg = "The quick brown fox";
+  const char* msg = "The quick brown fox";
 
   decode_hex(
       ka_pub,
@@ -73,12 +73,12 @@ static void test_vector2(void) {
 
   g_assert_true(glome_derive_key(kb_priv, kb_pub) == 0);
   g_assert_true(glome_tag(/* verify */ false, counter, kb_priv, ka_pub,
-                          (const uint8_t *)msg, strlen(msg), tag) == 0);
+                          (const uint8_t*)msg, strlen(msg), tag) == 0);
 
   g_assert_cmpmem(tag, sizeof tag, expected_tag, sizeof expected_tag);
 }
 
-int main(int argc, char *argv[]) {
+int main(int argc, char* argv[]) {
   g_test_init(&argc, &argv, NULL);
 
   g_test_add_func("/test-vector1", test_vector1);

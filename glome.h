@@ -101,7 +101,7 @@ int glome_derive_key(const uint8_t private_key[GLOME_MAX_PRIVATE_KEY_LENGTH],
 int glome_tag(bool verify, unsigned char counter,
               const uint8_t private_key[GLOME_MAX_PRIVATE_KEY_LENGTH],
               const uint8_t peer_key[GLOME_MAX_PUBLIC_KEY_LENGTH],
-              const uint8_t *message, size_t message_len,
+              const uint8_t* message, size_t message_len,
               uint8_t tag[GLOME_MAX_TAG_LENGTH]);
 
 #ifdef __cplusplus

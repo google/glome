@@ -25,33 +25,33 @@
 #include "base64.h"
 #include "ui.h"
 
-static bool is_empty(const char *line) {
+static bool is_empty(const char* line) {
   for (; isspace(*line); line++) {
   }
   return *line == '\0';
 }
 
-static bool is_comment(const char *line) {
+static bool is_comment(const char* line) {
   return line[0] == '#' || line[0] == ';';
 }
 
-static bool is_section(const char *line) { return line[0] == '['; }
+static bool is_section(const char* line) { return line[0] == '['; }
 
-static bool is_name(const char *name) {
-  const char *p;
+static bool is_name(const char* name) {
+  const char* p;
   for (p = name; isalnum(*p) || *p == '_' || *p == '-'; p++) {
   }
   return *p == '\0' && p - name > 0;
 }
 
-static char *section_name(char *line) {
-  char *p;
+static char* section_name(char* line) {
+  char* p;
   for (p = line + 1; *p != ']' && *p != '\0'; p++) {
   }
   if (*p != ']') {
     return NULL;
   }
-  char *end = p;
+  char* end = p;
   if (!is_empty(p + 1)) {
     return NULL;
   }
@@ -62,17 +62,17 @@ static char *section_name(char *line) {
   return NULL;
 }
 
-static void key_value(char *line, char **key, char **val) {
+static void key_value(char* line, char** key, char** val) {
   *key = NULL;
   *val = NULL;
 
-  char *p;
+  char* p;
   for (p = line; !isspace(*p) && *p != '=' && *p != '\0'; p++) {
   }
   if (*p == '\0') {
     return;
   }
-  char *end = p;
+  char* end = p;
 
   for (; isspace(*p); p++) {
   }
@@ -100,7 +100,7 @@ static void key_value(char *line, char **key, char **val) {
   *val = p;
 }
 
-bool glome_login_parse_public_key(const char *encoded_key, uint8_t *public_key,
+bool glome_login_parse_public_key(const char* encoded_key, uint8_t* public_key,
                                   size_t public_key_size) {
   if (public_key_size < GLOME_MAX_PUBLIC_KEY_LENGTH) {
     errorf("ERROR: provided buffer has size %zu, need at least %d\n",
@@ -127,8 +127,8 @@ bool glome_login_parse_public_key(const char *encoded_key, uint8_t *public_key,
   // Unfortunately we need an extra byte because 32B don't pack cleanly in
   // base64.
   uint8_t buf[GLOME_MAX_PUBLIC_KEY_LENGTH + 1] = {0};
-  size_t b = base64url_decode((uint8_t *)encoded_key, encoded_length, buf,
-                              sizeof(buf));
+  size_t b =
+      base64url_decode((uint8_t*)encoded_key, encoded_length, buf, sizeof(buf));
   if (b != GLOME_MAX_PUBLIC_KEY_LENGTH) {
     errorf("ERROR: public key decoded to %zu bytes, expected %d\n", b,
            GLOME_MAX_PUBLIC_KEY_LENGTH);
@@ -139,8 +139,8 @@ bool glome_login_parse_public_key(const char *encoded_key, uint8_t *public_key,
   return true;
 }
 
-static status_t assign_string_option(const char **option, const char *val) {
-  const char *copy = strdup(val);
+static status_t assign_string_option(const char** option, const char* val) {
+  const char* copy = strdup(val);
   if (copy == NULL) {
     return status_createf("ERROR: failed to allocate memory for value: %s",
                           val);
@@ -150,9 +150,9 @@ static status_t assign_string_option(const char **option, const char *val) {
   return STATUS_OK;
 }
 
-static status_t assign_positive_int_option(unsigned int *option,
-                                           const char *val) {
-  char *end;
+static status_t assign_positive_int_option(unsigned int* option,
+                                           const char* val) {
+  char* end;
   errno = 0;
   unsigned long n = strtoul(val, &end, 0);  // NOLINT(runtime/int)
   if (errno || val == end || *end != '\0' || n > UINT_MAX) {
@@ -162,18 +162,18 @@ static status_t assign_positive_int_option(unsigned int *option,
   return STATUS_OK;
 }
 
-static status_t set_bitfield_option(glome_login_config_t *config, uint8_t bit) {
+static status_t set_bitfield_option(glome_login_config_t* config, uint8_t bit) {
   config->options |= bit;
   return STATUS_OK;
 }
 
-static status_t clear_bitfield_option(glome_login_config_t *config,
+static status_t clear_bitfield_option(glome_login_config_t* config,
                                       uint8_t bit) {
   config->options &= ~bit;
   return STATUS_OK;
 }
 
-static bool boolean_true(const char *val) {
+static bool boolean_true(const char* val) {
   if (strcasecmp(val, "true") == 0) {
     return true;
   } else if (strcasecmp(val, "yes") == 0) {
@@ -186,7 +186,7 @@ static bool boolean_true(const char *val) {
   return false;
 }
 
-static bool boolean_false(const char *val) {
+static bool boolean_false(const char* val) {
   if (strcasecmp(val, "false") == 0) {
     return true;
   } else if (strcasecmp(val, "no") == 0) {
@@ -199,9 +199,9 @@ static bool boolean_false(const char *val) {
   return false;
 }
 
-static status_t update_bitfield_option(glome_login_config_t *config,
+static status_t update_bitfield_option(glome_login_config_t* config,
                                        uint8_t bit, bool invert,
-                                       const char *val) {
+                                       const char* val) {
   if (boolean_true(val)) {
     if (invert) {
       return clear_bitfield_option(config, bit);
@@ -219,8 +219,8 @@ static status_t update_bitfield_option(glome_login_config_t *config,
   }
 }
 
-static status_t assign_key_option(uint8_t *dest, size_t dest_len,
-                                  const char *val) {
+static status_t assign_key_option(uint8_t* dest, size_t dest_len,
+                                  const char* val) {
   if (is_zeroed(dest, dest_len)) {
     if (decode_hex(dest, dest_len, val)) {
       return status_createf("ERROR: failed to hex decode service key: %s", val);
@@ -229,9 +229,9 @@ static status_t assign_key_option(uint8_t *dest, size_t dest_len,
   return STATUS_OK;
 }
 
-static status_t assign_key_version_option(glome_login_config_t *config,
-                                          const char *val) {
-  char *end;
+static status_t assign_key_version_option(glome_login_config_t* config,
+                                          const char* val) {
+  char* end;
   errno = 0;
   unsigned long n = strtoul(val, &end, 0);  // NOLINT(runtime/int)
   if (errno || val == end || *end != '\0' || n > 127) {
@@ -242,8 +242,8 @@ static status_t assign_key_version_option(glome_login_config_t *config,
   return STATUS_OK;
 }
 
-static status_t assign_default_option(glome_login_config_t *config,
-                                      const char *key, const char *val) {
+static status_t assign_default_option(glome_login_config_t* config,
+                                      const char* key, const char* val) {
   if (strcmp(key, "auth-delay") == 0) {
     return assign_positive_int_option(&config->auth_delay_sec, val);
   } else if (strcmp(key, "input-timeout") == 0) {
@@ -274,8 +274,8 @@ static status_t assign_default_option(glome_login_config_t *config,
   return status_createf("ERROR: unrecognized default option: %s", key);
 }
 
-static status_t assign_service_option(glome_login_config_t *config,
-                                      const char *key, const char *val) {
+static status_t assign_service_option(glome_login_config_t* config,
+                                      const char* key, const char* val) {
   if (strcmp(key, "key") == 0) {
     return assign_key_option(config->service_key, sizeof config->service_key,
                              val);
@@ -285,7 +285,7 @@ static status_t assign_service_option(glome_login_config_t *config,
     // `url-prefix` support is provided only for backwards-compatiblity
     // TODO: to be removed in the 1.0 release
     size_t len = strlen(val);
-    char *url_prefix = malloc(len + 2);
+    char* url_prefix = malloc(len + 2);
     if (url_prefix == NULL) {
       return status_createf("ERROR: failed to allocate memory for url_prefix");
     }
@@ -307,9 +307,9 @@ static status_t assign_service_option(glome_login_config_t *config,
   return status_createf("ERROR: unrecognized service option: %s", key);
 }
 
-status_t glome_login_assign_config_option(glome_login_config_t *config,
-                                          const char *section, const char *key,
-                                          const char *val) {
+status_t glome_login_assign_config_option(glome_login_config_t* config,
+                                          const char* section, const char* key,
+                                          const char* val) {
   if (section == NULL) {
     return status_createf("ERROR: config section not set");
   }
@@ -329,13 +329,13 @@ status_t glome_login_assign_config_option(glome_login_config_t *config,
   return status_createf("ERROR: config section not recognized: %s", section);
 }
 
-status_t glome_login_parse_config_file(glome_login_config_t *config) {
+status_t glome_login_parse_config_file(glome_login_config_t* config) {
   bool required = config->config_path != NULL;
   if (!required) {
     config->config_path = DEFAULT_CONFIG_FILE;
   }
 
-  FILE *f = fopen(config->config_path, "r");
+  FILE* f = fopen(config->config_path, "r");
   if (f == NULL) {
     if (!required) {
       return 0;
@@ -344,8 +344,8 @@ status_t glome_login_parse_config_file(glome_login_config_t *config) {
                           strerror(errno));
   }
 
-  char *line = NULL;
-  char *section = NULL;
+  char* line = NULL;
+  char* section = NULL;
   char *key, *val;
   size_t len = 0;
   size_t lines = 0;
@@ -355,7 +355,7 @@ status_t glome_login_parse_config_file(glome_login_config_t *config) {
     if (is_empty(line) || is_comment(line)) {
       continue;
     } else if (is_section(line)) {
-      char *s = section_name(line);
+      char* s = section_name(line);
       if (s == NULL) {
         status = status_createf(
             "ERROR: config file parsing failed in line %ld (bad section "

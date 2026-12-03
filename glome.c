@@ -28,8 +28,8 @@ int glome_generate_key(uint8_t private_key[GLOME_MAX_PRIVATE_KEY_LENGTH],
                        uint8_t public_key[GLOME_MAX_PUBLIC_KEY_LENGTH]) {
   size_t public_key_len = GLOME_MAX_PUBLIC_KEY_LENGTH;
   size_t private_key_len = GLOME_MAX_PRIVATE_KEY_LENGTH;
-  EVP_PKEY *pkey = NULL;
-  EVP_PKEY_CTX *ctx = EVP_PKEY_CTX_new_id(EVP_PKEY_X25519, NULL);
+  EVP_PKEY* pkey = NULL;
+  EVP_PKEY_CTX* ctx = EVP_PKEY_CTX_new_id(EVP_PKEY_X25519, NULL);
 
   int err =
       (ctx == NULL || EVP_PKEY_keygen_init(ctx) != 1 ||
@@ -48,7 +48,7 @@ int glome_derive_key(const uint8_t private_key[GLOME_MAX_PRIVATE_KEY_LENGTH],
                      uint8_t public_key[GLOME_MAX_PUBLIC_KEY_LENGTH]) {
   size_t public_key_length = GLOME_MAX_PUBLIC_KEY_LENGTH;
 
-  EVP_PKEY *pkey = EVP_PKEY_new_raw_private_key(
+  EVP_PKEY* pkey = EVP_PKEY_new_raw_private_key(
       EVP_PKEY_X25519, NULL, private_key, GLOME_MAX_PRIVATE_KEY_LENGTH);
   int err =
       (pkey == NULL ||
@@ -61,16 +61,16 @@ int glome_derive_key(const uint8_t private_key[GLOME_MAX_PRIVATE_KEY_LENGTH],
 int glome_tag(bool verify, unsigned char counter,
               const uint8_t private_key[GLOME_MAX_PRIVATE_KEY_LENGTH],
               const uint8_t peer_key[GLOME_MAX_PUBLIC_KEY_LENGTH],
-              const uint8_t *message, size_t message_len,
+              const uint8_t* message, size_t message_len,
               uint8_t tag[GLOME_MAX_TAG_LENGTH]) {
   uint8_t hmac_key[X25519_SHARED_KEY_LEN + 2 * GLOME_MAX_PUBLIC_KEY_LENGTH] = {
       0};
   uint8_t public_key[GLOME_MAX_PUBLIC_KEY_LENGTH] = {0};
 
-  EVP_PKEY *evp_peer_key = EVP_PKEY_new_raw_public_key(
+  EVP_PKEY* evp_peer_key = EVP_PKEY_new_raw_public_key(
       EVP_PKEY_X25519, NULL, peer_key, GLOME_MAX_PUBLIC_KEY_LENGTH);
 
-  EVP_PKEY *evp_private_key = EVP_PKEY_new_raw_private_key(
+  EVP_PKEY* evp_private_key = EVP_PKEY_new_raw_private_key(
       EVP_PKEY_X25519, NULL, private_key, GLOME_MAX_PRIVATE_KEY_LENGTH);
 
   if (evp_private_key == NULL || evp_peer_key == NULL) {
@@ -79,7 +79,7 @@ int glome_tag(bool verify, unsigned char counter,
     return 1;
   }
 
-  EVP_PKEY_CTX *ctx = EVP_PKEY_CTX_new(evp_private_key, NULL);
+  EVP_PKEY_CTX* ctx = EVP_PKEY_CTX_new(evp_private_key, NULL);
   if (ctx == NULL) {
     EVP_PKEY_free(evp_peer_key);
     EVP_PKEY_free(evp_private_key);
@@ -120,7 +120,7 @@ int glome_tag(bool verify, unsigned char counter,
 
   // data := (counter | message)
   size_t data_len = message_len + sizeof counter;
-  uint8_t *data = malloc(data_len);
+  uint8_t* data = malloc(data_len);
   if (data == NULL) {
     return 1;
   }

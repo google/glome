@@ -20,7 +20,7 @@
 /* Needs to go last to get size_t definition. */
 #include <libpamtest.h>
 
-const char *authtoks[] = {
+const char* authtoks[] = {
     "Xt-yvSPnAz",  /* Correct code */
     "Xt-yvSPnA",   /* Too short */
     "INVALIDCODE", /* Wrong code */
@@ -47,9 +47,9 @@ int test_service() {
   int len;
   enum pamtest_err perr;
   char *runtime_dir, *pam_glome, *service_file;
-  char *service = "test";
-  char *username = "root";
-  FILE *f;
+  char* service = "test";
+  char* username = "root";
+  FILE* f;
 
   pam_glome = getenv("PAM_GLOME");
   if (pam_glome == NULL) {
@@ -108,10 +108,10 @@ int test_config() {
   int len;
   enum pamtest_err perr;
   char *runtime_dir, *pam_glome, *service_file, *config_file;
-  char *service = "test";
-  char *config = "config";
-  char *username = "root";
-  FILE *f;
+  char* service = "test";
+  char* config = "config";
+  char* username = "root";
+  FILE* f;
 
   pam_glome = getenv("PAM_GLOME");
   if (pam_glome == NULL) {
