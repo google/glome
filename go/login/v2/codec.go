@@ -69,7 +69,8 @@ func decodeMessage(s string) (*Message, error) {
 	return m, nil
 }
 
-type handshake struct {
+// Handshake represents the handshake segment of a GLOME Login v2 challenge.
+type Handshake struct {
 	Index  uint8
 	Prefix *byte
 
@@ -77,7 +78,8 @@ type handshake struct {
 	MessageTagPrefix []byte
 }
 
-func (h *handshake) Encode() string {
+// Encode encodes the handshake into its URI path segment representation.
+func (h *Handshake) Encode() string {
 	data := bytes.NewBuffer(nil)
 	if h.Prefix != nil {
 		data.WriteByte(*h.Prefix)
@@ -90,7 +92,7 @@ func (h *handshake) Encode() string {
 	return base64.URLEncoding.EncodeToString(data.Bytes())
 }
 
-func decodeHandshake(s string) (*handshake, error) {
+func decodeHandshake(s string) (*Handshake, error) {
 	data, err := base64.URLEncoding.DecodeString(s)
 	if err != nil {
 		return nil, err
@@ -99,7 +101,7 @@ func decodeHandshake(s string) (*handshake, error) {
 		return nil, errors.New("handshake too short")
 	}
 
-	h := &handshake{}
+	h := &Handshake{}
 
 	if data[0]>>7 == 0 { // check Prefix-type
 		h.Prefix = &data[0]

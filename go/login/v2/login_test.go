@@ -246,3 +246,79 @@ func TestSpec(t *testing.T) {
 		})
 	}
 }
+
+func TestParseAndAcceptParsed(t *testing.T) {
+	for _, tc := range testVectors {
+		t.Run(fmt.Sprintf("vector-%d", tc.index), func(t *testing.T) {
+			parsed, err := v2.ParseChallenge("/" + tc.challenge)
+			if err != nil {
+				t.Fatalf("ParseChallenge(%q) failed: %v", "/"+tc.challenge, err)
+			}
+			if !reflect.DeepEqual(tc.msg, parsed.Message) {
+				t.Errorf("ParseChallenge parsed wrong message: got %#v, want %#v", parsed.Message, tc.msg)
+			}
+
+			bob := unhexPrivateKey(tc.bob)
+			r, err := v2.NewResponder(map[uint8]*glome.PrivateKey{0: bob})
+			if err != nil {
+				t.Fatalf("NewResponder() failed: %v", err)
+			}
+			sc, err := r.AcceptParsed(parsed)
+			if err != nil {
+				t.Fatalf("AcceptParsed() failed: %v", err)
+			}
+			if !reflect.DeepEqual(tc.msg, sc.Message) {
+				t.Errorf("AcceptParsed returned wrong message: got %#v, want %#v", sc.Message, tc.msg)
+			}
+			if sc.Response != tc.response {
+				t.Errorf("AcceptParsed generated wrong response: got %q, want %q", sc.Response, tc.response)
+			}
+		})
+	}
+}
+
+func TestParseChallengeErrors(t *testing.T) {
+	const validHandshake = "gIUg8AmJMKdUdIt93LQ-91oNvzoNJjga9OukqY6qm05qlyPH"
+	cases := []struct {
+		name  string
+		input string
+	}{
+		{name: "empty", input: ""},
+		{name: "version-only", input: "/v2"},
+		{name: "version-trailing-slash", input: "/v2/"},
+		{name: "extra-trailing-segment", input: "/v2/" + validHandshake + "/mytype:myhost/root/extra"},
+		{name: "wrong-version", input: "/v1/" + validHandshake + "/mytype:myhost/root/"},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if parsed, err := v2.ParseChallenge(tc.input); err == nil {
+				t.Errorf("ParseChallenge(%q) = %#v, want error", tc.input, parsed)
+			}
+		})
+	}
+}
+
+func TestAcceptParsedErrors(t *testing.T) {
+	r, err := v2.NewResponder(map[uint8]*glome.PrivateKey{0: unhexPrivateKey(testVectors[0].bob)})
+	if err != nil {
+		t.Fatalf("NewResponder() failed: %v", err)
+	}
+
+	cases := []struct {
+		name   string
+		parsed *v2.ParsedChallenge
+	}{
+		{name: "nil", parsed: nil},
+		{name: "nil-handshake", parsed: &v2.ParsedChallenge{}},
+		{name: "nil-public-key", parsed: &v2.ParsedChallenge{Handshake: &v2.Handshake{}}},
+	}
+
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if sc, err := r.AcceptParsed(tc.parsed); err == nil {
+				t.Errorf("AcceptParsed(%#v) = %#v, want error", tc.parsed, sc)
+			}
+		})
+	}
+}

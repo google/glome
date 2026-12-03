@@ -57,13 +57,13 @@ type ClientChallenge struct {
 	// The minimum length of an acceptable response.
 	min uint8
 
-	h *handshake
+	h *Handshake
 	m []byte
 }
 
 // Challenge creates a clientChallenge object for this message and the Challenger configuration.
 func (c *Challenger) Challenge(msg *Message) (*ClientChallenge, error) {
-	h := &handshake{}
+	h := &Handshake{}
 
 	rng := c.RNG
 	if rng == nil {

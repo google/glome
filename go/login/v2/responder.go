@@ -52,8 +52,17 @@ type ServerChallenge struct {
 	Response string
 }
 
-// Accept an encoded challenge and produce a response.
-func (r *Responder) Accept(encodedChallenge string) (*ServerChallenge, error) {
+// ParsedChallenge holds the parsed handshake and message of a GLOME Login v2
+// challenge without verifying any cryptographic tag.
+type ParsedChallenge struct {
+	Handshake      *Handshake
+	Message        *Message
+	EncodedMessage []byte
+}
+
+// ParseChallenge parses an encoded GLOME Login v2 challenge path without
+// performing any cryptographic verification.
+func ParseChallenge(encodedChallenge string) (*ParsedChallenge, error) {
 	s := strings.TrimPrefix(encodedChallenge, "/")
 	if len(s) < len(versionPrefix) {
 		return nil, errors.New("challenge format error: too short")
@@ -79,6 +88,20 @@ func (r *Responder) Accept(encodedChallenge string) (*ServerChallenge, error) {
 		return nil, err
 	}
 
+	return &ParsedChallenge{
+		Handshake:      h,
+		Message:        m,
+		EncodedMessage: encodedMessage,
+	}, nil
+}
+
+// AcceptParsed produces a response for a previously parsed challenge.
+func (r *Responder) AcceptParsed(parsed *ParsedChallenge) (*ServerChallenge, error) {
+	if parsed == nil || parsed.Handshake == nil || parsed.Handshake.PublicKey == nil {
+		return nil, errors.New("parsed challenge is incomplete")
+	}
+
+	h := parsed.Handshake
 	var key *glome.PrivateKey
 	ok := false
 	if h.Prefix != nil {
@@ -95,19 +118,28 @@ func (r *Responder) Accept(encodedChallenge string) (*ServerChallenge, error) {
 		return nil, err
 	}
 
-	if len(h.MessageTagPrefix) > 0 && !d.Check(h.MessageTagPrefix, encodedMessage, 0) {
+	if len(h.MessageTagPrefix) > 0 && !d.Check(h.MessageTagPrefix, parsed.EncodedMessage, 0) {
 		return nil, ErrTagPrefixMismatch
 	}
 
-	tag := d.Tag(encodedMessage, 0)
+	tag := d.Tag(parsed.EncodedMessage, 0)
 	return &ServerChallenge{
-		Message:  m,
+		Message:  parsed.Message,
 		Response: base64.URLEncoding.EncodeToString(tag),
 	}, nil
 }
 
+// Accept an encoded challenge and produce a response.
+func (r *Responder) Accept(encodedChallenge string) (*ServerChallenge, error) {
+	parsed, err := ParseChallenge(encodedChallenge)
+	if err != nil {
+		return nil, err
+	}
+	return r.AcceptParsed(parsed)
+}
+
 type keyNotFoundError struct {
-	h *handshake
+	h *Handshake
 }
 
 func (e *keyNotFoundError) Error() string {
